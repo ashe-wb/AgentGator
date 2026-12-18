@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentgator"
+version = "1.0.0"
+description = "Drop-in egress firewall, kernel sandbox & audit console for any AI coding agent or CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["security", "sandbox", "egress", "firewall", "seatbelt", "ai-agents", "audit"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Security",
+]
+# Zero third-party runtime dependencies: Python standard library only.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ashe-wb/AgentGator"
+Repository = "https://github.com/ashe-wb/AgentGator"
+Issues = "https://github.com/ashe-wb/AgentGator/issues"
+
+[project.scripts]
+agentgator = "agentgator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentgator*"]

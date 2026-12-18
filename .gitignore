@@ -1,0 +1,9 @@
+qa-screenshots/
+__pycache__/
+.pytest_cache/
+*.pyc
+dist/
+build/
+*.egg-info/
+.DS_Store
+
