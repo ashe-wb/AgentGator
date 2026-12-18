@@ -1,15 +1,32 @@
-# AgentGator
+# 🐊 AgentGator
 
 **Drop-in egress firewall, kernel sandbox, and offline audit console for AI coding agents and CLIs.**
 
 Wrap `claude`, `codex`, `aider`, `opencode`, `gemini`, `goose`, `omp`, `pi` — or any command — with zero third-party dependencies (Python 3.11+ stdlib only).
 
-## What it does
+## How it works
 
-- **Kernel sandbox (macOS Seatbelt):** blocks reads of `~/.ssh`, `~/.aws`, `~/.gnupg`, Keychain, browser profiles, and `/Volumes`; confines writes to your workspace and the agent's own state directory; blocks `sudo`, `su`, and `osascript`. *(Linux degrades loudly to proxy-only.)*
-- **Deny-by-default egress proxy:** enforces domain allowlists and upload caps on `127.0.0.1` — no TLS MITM and no certificates installed.
-- **Secret isolation:** strips API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AWS_*`, `GITHUB_TOKEN`, etc.) by default; opt in per run with `--allow-provider`.
-- **Audit & what-if console:** scores every request for secret leaks, exfil sinks, upload spikes, and beaconing, with a live dashboard and single-file offline HTML console.
+```mermaid
+flowchart LR
+    subgraph SB["Kernel Sandbox (macOS Seatbelt)"]
+        A["AI Agent / CLI<br/>(API keys stripped)"]
+        FS["Filesystem & Exec<br/>✓ Workspace + agent state<br/>✗ ~/.ssh, ~/.aws, Keychain, sudo"]
+        A --- FS
+    end
+
+    A -->|"Local LLM ports"| LLM["Local LLM<br/>(Ollama, llama.cpp, vLLM)"]
+    A -->|"HTTP/HTTPS<br/>(direct egress denied)"| P["Egress Proxy (127.0.0.1)<br/>Allowlist · Upload cap · Risk engine"]
+
+    P -->|"Allow"| NET["Allowed Domains"]
+    P -->|"Deny (403)"| BLK["Blocked"]
+    P -->|"JSONL"| LOG["egress.jsonl"]
+    LOG --> UI["Audit Console & Reports<br/>(dashboard · build · what-if)"]
+```
+
+- **Kernel sandbox (macOS Seatbelt):** blocks reads of `~/.ssh`, `~/.aws`, `~/.gnupg`, Keychain, browser profiles, and `/Volumes`; confines writes to your workspace + agent state; blocks `sudo`, `su`, `osascript`. *(Linux degrades loudly to proxy-only.)*
+- **Deny-by-default egress proxy:** enforces domain allowlists and upload caps on `127.0.0.1` — no TLS MITM, no certificates installed.
+- **Secret isolation:** strips API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AWS_*`, `GITHUB_TOKEN`, etc.) unless you pass `--allow-provider`.
+- **Risk scoring & offline console:** flags secret leaks, exfil sinks, upload spikes, and beaconing; inspect via `agentgator dashboard` or a single-file HTML export with a policy what-if simulator.
 
 ## Quickstart
 
