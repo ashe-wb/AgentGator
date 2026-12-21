@@ -977,9 +977,9 @@ window.addEventListener("resize", () => {
 """
 
 
-def render_html(payload: dict) -> str:
+def render_html(payload: dict, max_bytes: int | None = MAX_EMBED_BYTES) -> str:
     data_json = json.dumps(payload, ensure_ascii=False, default=str).replace("</", "<\\/")
-    if len(data_json) > MAX_EMBED_BYTES:
+    if max_bytes is not None and len(data_json) > max_bytes:
         raise ValueError(f"embedded payload too large: {len(data_json)} bytes")
     return TEMPLATE.replace("__AG_DATA__", data_json)
 
@@ -1087,7 +1087,7 @@ class DashboardServer:
         self.payload = build_payload(log_path, allowlist_path, self.policy, demo=demo)
         self._cached_verify = self.payload.get("verify")
         self.events = [normalize_event(e) for e in load_events(log_path)[0]]
-        self.html = render_html(self.payload)
+        self.html = render_html(self.payload, max_bytes=None)
         self._mtime_sig = self._stat_signature()
         self.host = host
         self.port = port
@@ -1139,7 +1139,7 @@ class DashboardServer:
             payload["verify"] = self._cached_verify
             self.payload = payload
             self.events = [normalize_event(e) for e in load_events(self.log_path)[0]]
-            self.html = render_html(self.payload)
+            self.html = render_html(self.payload, max_bytes=None)
             self._mtime_sig = sig
             return True
 
